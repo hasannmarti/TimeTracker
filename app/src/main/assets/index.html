@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -84,6 +85,9 @@ input[type=range]{width:100%;accent-color:var(--accent);direction:ltr}
 .dialog{width:100%;max-width:360px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;max-height:90vh;overflow:auto}
 .dialog h3{font-size:1.1rem;margin-bottom:12px}
 .dialog .row .btn{margin-top:16px}
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin:22px 4px 10px}
+.sec-head h2{margin:0}
+.add-btn{width:36px;height:36px;border-radius:10px;background:var(--accent);color:var(--on);font-size:1.4rem;font-weight:700;display:flex;align-items:center;justify-content:center}
 </style>
 </head>
 <body data-theme="navy" data-mode="dark">
@@ -94,7 +98,6 @@ input[type=range]{width:100%;accent-color:var(--accent);direction:ltr}
 
 <script>
 "use strict";
-/* ---------- ثوابت ---------- */
 const DAY_MS = 15*3600e3, DONE_AFTER = 5*60e3, PAUSE_ALARM = 10*60e3, NEXT_ALARM = 3*60e3, KEY = 'waqt-tracker-v1';
 const DAYS = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 const TASKS = [
@@ -106,14 +109,14 @@ const TASKS = [
   ['المشروع الاعلامي','تمارين الظهر','القدرات الذهنية','المشروع','القضاء','حفظ القران'],
   ['المشروع','تمارين الظهر','القضاء','القدرات الذهنية','حفظ القران','التسويق']
 ];
-const ORD = ['الأولى','الثانية','الثالثة','الرابعة','الخامسة','السادسة','السابعة','الثامنة','التاسعة','العاشرة'];
+const BASE_SECONDARY = ['الصلاة', 'الأكل'];
+const ORD = ['الأولى','الثانية','الثالثة','الرابعة','الخامسة','السادسة','السابعة','السابعة','الثامنة','التاسعة','العاشرة'];
 const AFTER = ['afterDone','doneBreakSetup','doneBreak','doneBreakEnded'];
 
 const svg = (d,s=22,w=2) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ARROW = `<span class="arrow">${svg('<path d="M4 12h15M13 6l6 6-6 6"/>',20)}</span>`;
 const CHECK = s => svg('<path d="M4 12.5l5.5 5.5L20 6.5"/>',s,3.2);
 
-/* ---------- الحالة والتخزين ---------- */
 const fresh = () => ({v:1, settings:{theme:'navy',mode:'dark',tone:'bell',volume:80,vibrate:true,notif:true}, cur:null, days:{}, active:null});
 let storageOK = true;
 function normalize(s){
@@ -127,45 +130,43 @@ function normalize(s){
   return o;
 }
 function load(){
-  try{ const raw = localStorage.getItem(KEY); return raw ? normalize(JSON.parse(raw)) : fresh(); }
-  catch(e){ storageOK = false; return fresh(); }
+يُرجى استخدام الرمز البرمجي بحذر.
+try{ const raw = localStorage.getItem(KEY); return raw ? normalize(JSON.parse(raw)) : fresh(); }
+catch(e){ storageOK = false; return fresh(); }
 }
 let state = load();
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); storageOK = true; }catch(e){ storageOK = false; } }
-
-/* ---------- تنسيق ---------- */
 const toEn = s => String(s).replace(/[٠-٩]/g, d => d.charCodeAt(0)-0x660).replace(/[۰-۹]/g, d => d.charCodeAt(0)-0x6F0);
-const esc = s => toEn(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc = s => toEn(s).replace(/[&<>"']/g, c => ({'&':'&','<':'<','>':'>','"':'"',"'":'''}[c]));
 const pad = n => String(n).padStart(2,'0');
-const ymd = t => { const d = new Date(t); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; };
+const ymd = t => { const d = new Date(t); return ${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}; };
 const weekday = key => new Date(key+'T12:00:00').getDay();
-const timeOfDay = t => { const d = new Date(t), h = d.getHours(); return `${h%12||12}:${pad(d.getMinutes())} ${h<12?'ص':'م'}`; };
-const hms = ms => { const s = Math.floor(ms/1000); return `${pad(Math.floor(s/3600))}:${pad(Math.floor(s/60)%60)}:${pad(s%60)}`; };
-const countdown = ms => { const s = Math.max(0, Math.ceil(ms/1000)), h = Math.floor(s/3600); return (h?h+':':'') + `${pad(Math.floor(s/60)%60)}:${pad(s%60)}`; };
-const unit = (n,one,two,few,many) => n===1 ? one : n===2 ? two : (n>=3 && n<=10) ? `${n} ${few}` : `${n} ${many}`;
+const timeOfDay = t => { const d = new Date(t), h = d.getHours(); return ${h%12||12}:${pad(d.getMinutes())} ${h<12?'ص':'م'}; };
+const hms = ms => { const s = Math.floor(ms/1000); return ${pad(Math.floor(s/3600))}:${pad(Math.floor(s/60)%60)}:${pad(s%60)}; };
+const countdown = ms => { const s = Math.max(0, Math.ceil(ms/1000)), h = Math.floor(s/3600); return (h?h+':':'') + ${pad(Math.floor(s/60)%60)}:${pad(s%60)}; };
+const unit = (n,one,two,few,many) => n===1 ? one : n===2 ? two : (n>=3 && n<=10) ? ${n} ${few} : ${n} ${many};
 const uH = n => unit(n,'ساعة','ساعتين','ساعات','ساعة');
 const uM = n => unit(n,'دقيقة','دقيقتين','دقائق','دقيقة');
 const uS = n => unit(n,'ثانية','ثانيتين','ثوانٍ','ثانية');
 const joinAnd = (a,b) => a + (/^\d/.test(b) ? ' و ' : ' و') + b;
 function phrase(ms){
-  const s = Math.round(ms/1000);
-  if(s < 60) return uS(s);
-  const h = Math.floor(s/3600), m = Math.floor(s/60)%60;
-  return h && m ? joinAnd(uH(h), uM(m)) : h ? uH(h) : uM(m);
+const s = Math.round(ms/1000);
+if(s < 60) return uS(s);
+const h = Math.floor(s/3600), m = Math.floor(s/60)%60;
+return h && m ? joinAnd(uH(h), uM(m)) : h ? uH(h) : uM(m);
 }
 function short(ms){
-  const s = Math.floor(ms/1000);
-  if(s>0 && s<60) return `${s} ث`;
-  const h = Math.floor(s/3600), m = Math.floor(s/60)%60;
-  return h ? `${h} س ${m} د` : `${m} د`;
+const s = Math.floor(ms/1000);
+if(s>0 && s<60) return ${s} ث;
+const h = Math.floor(s/3600), m = Math.floor(s/60)%60;
+return h ? ${h} س ${m} د : ${m} د;
 }
 function remainingText(ms){
-  if(ms <= 0) return 'انتهى وقت اليوم';
-  const t = Math.ceil(ms/60000), h = Math.floor(t/60), m = t%60;
-  return 'الوقت المتبقي من اليوم هو ' + (h && m ? joinAnd(uH(h), uM(m)) : h ? uH(h) : uM(m));
+if(ms <= 0) return 'انتهى وقت اليوم';
+const t = Math.ceil(ms/60000), h = Math.floor(t/60), m = t%60;
+if(h === 1 && m === 0) return 'الوقت المتبقي من اليوم (ساعة)';
+return 'الوقت المتبقي من اليوم هو ' + (h && m ? joinAnd(uH(h), uM(m)) : h ? uH(h) : uM(m));
 }
-
-/* ---------- حسابات ---------- */
 const day = () => state.days[state.cur];
 const getTask = (name, key=state.cur) => (state.days[key] && state.days[key].tasks[name]) || {done:null, ev:[]};
 const ensureTask = (name, key=state.cur) => state.days[key].tasks[name] || (state.days[key].tasks[name] = {done:null, ev:[]});
@@ -176,556 +177,488 @@ const segMs = s => s.segs.reduce((n,[a,b]) => n + ((b ?? liveEnd()) - a), 0);
 const pauseMs = p => p.dur ?? ((p.end ?? Date.now()) - p.at);
 const breakMs = b => (b.end ?? Math.min(Date.now(), b.at+b.planned)) - b.at;
 function taskTotals(task){
-  const r = {s:0, p:0, b:0};
-  for(const e of task.ev){
-    if(e.t==='s') r.s += segMs(e);
-    else if(e.t==='p') r.p += pauseMs(e);
-    else if(e.t==='b' && !e.after) r.b += breakMs(e);
-  }
-  r.all = r.s + r.p + r.b;
-  return r;
+const r = {s:0, p:0, b:0};
+for(const e of task.ev){
+if(e.t==='s') r.s += segMs(e);
+else if(e.t==='p') r.p += pauseMs(e);
+else if(e.t==='b' && !e.after) r.b += breakMs(e);
+}
+r.all = r.s + r.p + r.b;
+return r;
 }
 function dayStats(){
-  const d = day(), now = Date.now(), end = d.start + DAY_MS;
-  const r = {s:0, p:0, b:0}, spans = [];
-  for(const task of Object.values(d.tasks)) for(const e of task.ev){
-    if(e.t==='s'){ r.s += segMs(e); e.segs.forEach(([a,b]) => spans.push([a, b ?? liveEnd()])); }
-    if(e.t==='p'){ r.p += pauseMs(e); spans.push([e.at, e.at+pauseMs(e)]); }
-    if(e.t==='b'){ r.b += breakMs(e); spans.push([e.at, e.at+breakMs(e)]); }
-  }
-  const elapsed = Math.max(0, Math.min(now,end) - d.start);
-  let covered = 0, edge = d.start;
-  for(const [a,b] of spans.sort((x,y) => x[0]-y[0])){
-    const from = Math.max(a, edge), to = Math.min(b, now, end);
-    if(to > from){ covered += to-from; edge = to; }
-  }
-  r.free = Math.max(0, elapsed - covered);
-  r.elapsed = elapsed;
-  return r;
+const d = day(), now = Date.now(), end = d.start + DAY_MS;
+const r = {s:0, p:0, b:0}, spans = [];
+for(const task of Object.values(d.tasks)) for(const e of task.ev){
+if(e.t==='s'){ r.s += segMs(e); e.segs.forEach(([a,b]) => spans.push([a, b ?? liveEnd()])); }
+if(e.t==='p'){ r.p += pauseMs(e); spans.push([e.at, e.at+pauseMs(e)]); }
+if(e.t==='b'){ r.b += breakMs(e); spans.push([e.at, e.at+breakMs(e)]); }
 }
-const dayTasks = key => TASKS[weekday(key)];
+const elapsed = Math.max(0, Math.min(now,end) - d.start);
+let covered = 0, edge = d.start;
+for(const [a,b] of spans.sort((x,y) => x[0]-y[0])){
+const from = Math.max(a, edge), to = Math.min(b, now, end);
+if(to > from){ covered += to-from; edge = to; }
+}
+r.free = Math.max(0, elapsed - covered);
+r.elapsed = elapsed;
+return r;
+}
+const daySecondary = key => BASE_SECONDARY.concat((state.days[key] && state.days[key].extraTasks) || []);
+const dayTasks = key => TASKS[weekday(key)].concat(daySecondary(key));
 const openTasks = key => dayTasks(key).filter(n => !getTask(n,key).done);
 function needStart(){
-  const d = day(); if(!d) return true;
-  const a = state.active;
-  return ymd(Date.now())!==state.cur && Date.now()-d.start >= DAY_MS && (!a || AFTER.includes(a.phase));
+const d = day(); if(!d) return true;
+const a = state.active;
+return ymd(Date.now())!==state.cur && Date.now()-d.start >= DAY_MS && (!a || AFTER.includes(a.phase));
 }
 function ringing(){
-  const a = state.active; if(!a || needStart()) return false;
-  if(a.phase==='ended') return true;
-  if(a.phase==='paused'){ const p = last(activeTask(),'p'); return !!p && Date.now()-p.at >= PAUSE_ALARM; }
-  if(a.phase==='breakEnded' || a.phase==='doneBreakEnded') return !a.silent;
-  if(a.phase==='afterDone') return !a.chosen && Date.now()-a.doneAt >= NEXT_ALARM && openTasks(a.day).length>0;
-  return false;
+const a = state.active; if(!a || needStart()) return false;
+if(a.phase==='ended') return true;
+if(a.phase==='paused'){ const p = last(activeTask(),'p'); return !!p && Date.now()-p.at >= PAUSE_ALARM; }
+if(a.phase==='breakEnded' || a.phase==='doneBreakEnded') return !a.silent;
+if(a.phase==='afterDone') return !a.chosen && Date.now()-a.doneAt >= NEXT_ALARM && openTasks(a.day).length>0;
+return false;
 }
 function doneVisible(){
-  const a = state.active; if(!a) return false;
-  if(a.phase==='ended' || a.phase==='breakSetup') return true;
-  if(a.phase==='running' || a.phase==='paused') return segMs(last(activeTask(),'s')) >= DONE_AFTER;
-  return false;
+const a = state.active; if(!a) return false;
+if(a.phase==='ended' || a.phase==='breakSetup') return true;
+if(a.phase==='running' || a.phase==='paused') return segMs(last(activeTask(),'s')) >= DONE_AFTER;
+return false;
 }
-
-/* ---------- الأفعال ---------- */
 function closeOpen(at=Date.now()){
-  const a = state.active; if(!a) return;
-  for(const e of activeTask().ev){
-    if(e.t==='s') e.segs.forEach(g => { if(g[1]==null) g[1] = a.phase==='running' ? Math.min(at,a.endAt) : at; });
-    if((e.t==='p' || e.t==='b') && e.end==null) e.end = e.t==='b' ? Math.min(at, e.at+e.planned) : at;
-  }
+const a = state.active; if(!a) return;
+for(const e of activeTask().ev){
+if(e.t==='s') e.segs.forEach(g => { if(g[1]==null) g[1] = a.phase==='running' ? Math.min(at,a.endAt) : at; });
+if((e.t==='p' || e.t==='b') && e.end==null) e.end = e.t==='b' ? Math.min(at, e.at+e.planned) : at;
+}
 }
 function startSession(name, ms){
-  closeOpen();
-  const now = Date.now();
-  ensureTask(name).ev.push({t:'s', at:now, planned:ms, set:ms, segs:[[now,null]]});
-  state.active = {day:state.cur, task:name, phase:'running', endAt:now+ms};
+closeOpen();
+const now = Date.now();
+ensureTask(name).ev.push({t:'s', at:now, planned:ms, set:ms, segs:[[now,null]]});
+state.active = {day:state.cur, task:name, phase:'running', endAt:now+ms};
 }
 function pause(reason){
-  const a = state.active; if(!a || a.phase!=='running') return;
-  const now = Date.now();
-  a.left = Math.max(0, a.endAt-now);
-  closeOpen(now);
-  activeTask().ev.push({t:'p', at:now, end:null, dur:null, reason});
-  a.phase = 'paused';
+const a = state.active; if(!a || a.phase!=='running') return;
+const now = Date.now();
+a.left = Math.max(0, a.endAt-now);
+closeOpen(now);
+activeTask().ev.push({t:'p', at:now, end:null, dur:null, reason});
+a.phase = 'paused';
 }
 function resume(){
-  const a = state.active, now = Date.now(), task = activeTask();
-  last(task,'p').end = now;
-  last(task,'s').segs.push([now,null]);
-  a.phase = 'running'; a.endAt = now + a.left;
+const a = state.active, now = Date.now(), task = activeTask();
+last(task,'p').end = now;
+last(task,'s').segs.push([now,null]);
+a.phase = 'running'; a.endAt = now + a.left;
 }
 function finishTask(){
-  const a = state.active, now = Date.now();
-  closeOpen(now);
-  const task = activeTask();
-  task.done = now; task.ev.push({t:'d', at:now});
-  Object.assign(a, {phase:'afterDone', doneAt:now, chosen:false});
+const a = state.active, now = Date.now();
+closeOpen(now);
+const task = activeTask();
+task.done = now; task.ev.push({t:'d', at:now});
+Object.assign(a, {phase:'afterDone', doneAt:now, chosen:false});
 }
 function startBreak(ms){
-  const a = state.active, now = Date.now(), after = AFTER.includes(a.phase);
-  activeTask().ev.push({t:'b', at:now, planned:ms, end:null, after});
-  a.phase = after ? 'doneBreak' : 'break'; a.endAt = now+ms; a.silent = false;
+const a = state.active, now = Date.now(), after = AFTER.includes(a.phase);
+activeTask().ev.push({t:'b', at:now, planned:ms, end:null, after});
+a.phase = after ? 'doneBreak' : 'break'; a.endAt = now+ms; a.silent = false;
 }
 function endBreak(at, silent){
-  const a = state.active;
-  last(activeTask(),'b').end = at;
-  a.phase = a.phase==='doneBreak' ? 'doneBreakEnded' : 'breakEnded'; a.silent = silent;
+const a = state.active;
+last(activeTask(),'b').end = at;
+a.phase = a.phase==='doneBreak' ? 'doneBreakEnded' : 'breakEnded'; a.silent = silent;
 }
 function changeDuration(ms){
-  const a = state.active, s = last(activeTask(),'s');
-  s.set = ms; s.planned = segMs(s) + ms;
-  if(a.phase==='running') a.endAt = Date.now()+ms; else a.left = ms;
+const a = state.active, s = last(activeTask(),'s');
+s.set = ms; s.planned = segMs(s) + ms;
+if(a.phase==='running') a.endAt = Date.now()+ms; else a.left = ms;
 }
 function startDay(ts){
-  closeOpen(); state.active = null;
-  const key = ymd(ts);
-  state.days[key] = Object.assign({tasks:{}}, state.days[key], {start:ts});
-  state.cur = key; ui.startOpen = ui.pick = false; ui.page = 'home'; ui.task = null;
+closeOpen(); state.active = null;
+const key = ymd(ts);
+state.days[key] = Object.assign({tasks:{}, extraTasks:[]}, state.days[key], {start:ts});
+state.cur = key; ui.startOpen = ui.pick = false; ui.page = 'home'; ui.task = null;
 }
-
-/* ---------- الواجهة ---------- */
 const ui = {page:'home', task:null, startOpen:false, pick:false, picker:false, mins:25, brk:5};
 const $ = s => document.querySelector(s);
 function go(page, task){
-  ui.page = page; if(task) ui.task = task; ui.picker = false;
-  try{ history.pushState({page, task:ui.task}, ''); }catch(e){}
-  render(); scrollTo(0,0);
+ui.page = page; if(task) ui.task = task; ui.picker = false;
+try{ history.pushState({page, task:ui.task}, ''); }catch(e){}
+render(); scrollTo(0,0);
 }
 addEventListener('popstate', e => {
-  closeModal();
-  ui.page = (e.state && e.state.page) || 'home'; if(e.state && e.state.task) ui.task = e.state.task;
-  render();
+closeModal();
+ui.page = (e.state && e.state.page) || 'home'; if(e.state && e.state.task) ui.task = e.state.task;
+render();
 });
-
-const stepper = (kind, value, chips) => `
-  <div class="stepper">
-    <button data-act="step" data-k="${kind}" data-d="-1" aria-label="إنقاص">−</button>
-    <input id="in-${kind}" data-k="${kind}" inputmode="numeric" maxlength="3" value="${value}" aria-label="عدد الدقائق" lang="en">
-    <button data-act="step" data-k="${kind}" data-d="1" aria-label="زيادة">+</button>
-  </div>
-  <div class="sub center">دقيقة</div>
-  <div class="chips">${chips.map(c => `<button data-act="chip" data-k="${kind}" data-v="${c}" class="${c===value?'on':''}">${c}</button>`).join('')}</div>`;
-
+window.onAndroidBack = () => {
+if(modalKind){ closeModal(); return true; }
+if(ui.page !== 'home'){ go('home'); return true; }
+return false;
+};
+const stepper = (kind, value, chips) => <div class="stepper"> <button data-act="step" data-k="${kind}" data-d="-1" aria-label="إنقاص">−</button> <input id="in-${kind}" data-k="${kind}" inputmode="numeric" maxlength="3" value="${value}" aria-label="عدد الدقائق" lang="en"> <button data-act="step" data-k="${kind}" data-d="1" aria-label="زيادة">+</button> </div> <div class="sub center">دقيقة</div> <div class="chips">${chips.map(c =>${c}).join('')}</div>;
 function timeInputs(){
-  const d = new Date(), h = d.getHours();
-  const opt = (from,to,sel,p) => Array.from({length:to-from+1},(_,i) => i+from).map(n => `<option value="${n}" ${n===sel?'selected':''}>${p?pad(n):n}</option>`).join('');
-  return `<div class="row">
-    <div><label for="th">الساعة</label><select id="th">${opt(1,12,h%12||12)}</select></div>
-    <div><label for="tm">الدقيقة</label><select id="tm">${opt(0,59,d.getMinutes(),true)}</select></div>
-    <div><label for="ta">الفترة</label><select id="ta"><option value="0" ${h<12?'selected':''}>صباحاً</option><option value="12" ${h>=12?'selected':''}>مساءً</option></select></div>
-  </div><div class="sub" id="terr" style="color:var(--danger)"></div>`;
+const d = new Date(), h = d.getHours();
+const opt = (from,to,sel,p) => Array.from({length:to-from+1},(_,i) => i+from).map(n => <option value="${n}" ${n===sel?'selected':''}>${p?pad(n):n}</option>).join('');
+return <div class="row"> <div><label for="th">الساعة</label><select id="th">${opt(1,12,h%12||12)}</select></div> <div><label for="tm">الدقيقة</label><select id="tm">${opt(0,59,d.getMinutes(),true)}</select></div> <div><label for="ta">الفترة</label><select id="ta"><option value="0" ${h<12?'selected':''}>صباحاً</option><option value="12" ${h>=12?'selected':''}>مساءً</option></select></div> </div><div class="sub" id="terr" style="color:var(--danger)"></div>;
 }
 function readTime(){
-  const now = Date.now(), d = new Date(now);
-  d.setHours((+$('#th').value % 12) + +$('#ta').value, +$('#tm').value, 0, 0);
-  let ts = d.getTime(); if(ts > now){ d.setDate(d.getDate()-1); ts = d.getTime(); }
-  if(now-ts >= DAY_MS){ $('#terr').textContent = 'هذا الوقت لم يأتِ بعد، أو مضى عليه أكثر من 15 ساعة.'; return null; }
-  return ts;
+const now = Date.now(), d = new Date(now);
+d.setHours((+$('#th').value % 12) + +$('#ta').value, +$('#tm').value, 0, 0);
+let ts = d.getTime(); if(ts > now){ d.setDate(d.getDate()-1); ts = d.getTime(); }
+if(now-ts >= DAY_MS){ $('#terr').textContent = 'هذا الوقت لم يأتِ بعد، أو مضى عليه أكثر من 15 ساعة.'; return null; }
+return ts;
 }
-
 function viewStart(){
-  return `<div class="start">
-    ${ui.startOpen ? '' : '<button class="btn primary big" data-act="openStart">بدء اليوم</button>'}
-    ${ui.startOpen ? `
-      <button class="btn" data-act="startNow">عرض التوقيت من اللحظة الحالية</button>
-      <button class="btn" data-act="startPick">اختيار الساعة والدقيقة</button>` : ''}
-    ${ui.pick ? `<div class="card">${timeInputs()}<button class="btn primary" data-act="startAt">تأكيد</button></div>` : ''}
-  </div>`;
+return <div class="start"> ${ui.startOpen ? '' : '<button class="btn primary big" data-act="openStart">بدء اليوم</button>'} ${ui.startOpen ? 
+عرض التوقيت من اللحظة الحالية
+اختيار الساعة والدقيقة: ''} ${ui.pick ?${timeInputs()}تأكيد : ''} </div>;
 }
-
 function viewHome(){
-  const d = day(), key = state.cur, names = dayTasks(key), a = state.active;
-  let total = 0, count = 0;
-  const rows = names.map(n => {
-    const task = getTask(n); let meta = '';
-    if(task.done){ const t = taskTotals(task).all; total += t; count++; meta = `${CHECK(20)}<span>تم إنجاز المهمة<br>${short(t)}</span>`; }
-    else if(a && a.day===key && a.task===n) meta = `<span class="ltr" data-live="badge"></span>`;
-    else if(task.ev.length) meta = `<span>${short(taskTotals(task).all)}</span>`;
-    return `<button class="task ${task.done?'done':''}" data-act="open" data-n="${esc(n)}"><span class="name">${esc(n)}</span>${ARROW}<span class="meta">${meta}</span></button>`;
-  }).join('');
-  return `
-    <h1>${DAYS[weekday(key)]}</h1>
-    <div class="sub"><span class="ltr">${key.replace(/-/g,'/')}</span> · بدأ اليوم <span class="ltr">${timeOfDay(d.start).slice(0,-2)}</span> ${timeOfDay(d.start).slice(-1)}</div>
-    <div class="card">
-      <div class="sub center">مضى من يومك</div>
-      <div class="clock ltr" data-live="elapsed"></div>
-      <div class="remain" data-live="remaining"></div>
-    </div>
-    <div class="stats">
-      <div class="stat"><span>وقت المهام (الجلسات)</span><b data-live="s"></b></div>
-      <div class="stat"><span>الاستراحات</span><b data-live="b"></b></div>
-      <div class="stat"><span>التوقفات المؤقتة</span><b data-live="p"></b></div>
-      <div class="stat"><span>وقت غير مصنف</span><b data-live="free"></b></div>
-    </div>
-    <h2>المهام اليومية</h2>${rows}
-    <div class="card center"><div class="sub">المهام المنجزة: ${count} من ${names.length}</div>
-      <b>مجموع وقتها مع الاستراحات: ${short(total)}</b></div>`;
+const d = day(), key = state.cur, primaryNames = TASKS[weekday(key)], secondaryNames = daySecondary(key), allNames = dayTasks(key), a = state.active;
+let total = 0, count = 0;
+const renderRow = n => {
+const task = getTask(n); let meta = '';
+if(task.done){ const t = taskTotals(task).all; total += t; count++; meta = ${CHECK(20)}<span>تم إنجاز المهمة<br>${short(t)}</span>; }
+else if(a && a.day===key && a.task===n) meta = <span class="ltr" data-live="badge"></span>;
+else if(task.ev.length) meta = <span>${short(taskTotals(task).all)}</span>;
+return <button class="task ${task.done?'done':''}" data-act="open" data-n="${esc(n)}"><span class="name">${esc(n)}</span>${ARROW}<span class="meta">${meta}</span></button>;
+};
+const primaryRows = primaryNames.map(renderRow).join('');
+const secondaryRows = secondaryNames.map(renderRow).join('');
+return  <h1>${DAYS[weekday(key)]}</h1> <div class="sub"><span class="ltr">${key.replace(/-/g,'/')}</span> · بدأ اليوم <span class="ltr">${timeOfDay(d.start).slice(0,-2)}</span> ${timeOfDay(d.start).slice(-1)}</div> <div class="card"> <div class="sub center">مضى من يومك</div> <div class="clock ltr" data-live="elapsed"></div> <div class="remain" data-live="remaining"></div> </div> <div class="stats"> <div class="stat"><span>وقت المهام (الجلسات)</span><b data-live="s"></b></div> <div class="stat"><span>الاستراحات</span><b data-live="b"></b></div> <div class="stat"><span>التوقفات المؤقتة</span><b data-live="p"></b></div> <div class="stat"><span>وقت غير مصنف</span><b data-live="free"></b></div> </div> <h2>المهام اليومية</h2>${primaryRows} <div class="sec-head"> <h2>مهام ثانوية</h2> <button class="add-btn" data-act="addSec" aria-label="إضافة مهمة ثانوية">+</button> </div> ${secondaryRows} <div class="card center"><div class="sub">المهام المنجزة: ${count} من ${allNames.length}</div> <b>مجموع وقتها مع الاستراحات: ${short(total)}</b></div>;
 }
-
 function pauseEntry(p, name, i){
-  return `<div class="entry"><span>- تم إيقاف العداد مؤقتاً لمدة ${phrase(pauseMs(p))} للسبب ${esc(p.reason)}.</span>
-    <button class="edit" data-act="edit" data-n="${esc(name)}" data-i="${i}">تعديل</button></div>`;
+return <div class="entry"><span>- تم إيقاف العداد مؤقتاً لمدة ${phrase(pauseMs(p))} للسبب ${esc(p.reason)}.</span> <button class="edit" data-act="edit" data-n="${esc(name)}" data-i="${i}">تعديل</button></div>;
 }
 function record(name, task){
-  if(!task.ev.length) return '';
-  let n = 0, html = '';
-  task.ev.forEach((e,i) => {
-    if(e.t==='s'){ const a = state.active, live = a && a.day===state.cur && a.task===name && ['running','paused'].includes(a.phase) && e===last(task,'s');
-      html += `<div class="session">الجلسة ${ORD[n] || 'رقم '+(n+1)}: ${phrase(e.planned)}</div>
-      <div class="sub">بدأت <span class="ltr">${timeOfDay(e.at).slice(0,-2)}</span> ${timeOfDay(e.at).slice(-1)}${live ? '' : ' · الوقت الفعلي: '+phrase(segMs(e))}</div>`; n++; }
-    if(e.t==='p' && e.end!=null) html += pauseEntry(e, name, i);
-    if(e.t==='b') html += `<div class="entry"><span>${e.after?'استراحة بعد الإنجاز':'استراحة'} ${phrase(e.planned)}${e.end!=null && e.planned-(e.end-e.at)>999 ? ` (الفعلي ${phrase(e.end-e.at)})` : ''}</span></div>`;
-    if(e.t==='d') html += `<div class="entry" style="color:var(--ok)"><span>تم إنجاز المهمة الساعة <span class="ltr">${timeOfDay(e.at).slice(0,-2)}</span> ${timeOfDay(e.at).slice(-1)}</span></div>`;
-  });
-  if(task.done){ const t = taskTotals(task);
-    html += `<div class="total">الوقت الإجمالي: ${phrase(t.all)}</div>
-    <div class="sub">الجلسات ${short(t.s)} · الاستراحات ${short(t.b)} · التوقفات ${short(t.p)}</div>`; }
-  return `<h2>سجل المهمة</h2><div class="card">${html}</div>`;
+if(!task.ev.length) return '';
+let n = 0, html = '';
+task.ev.forEach((e,i) => {
+if(e.t==='s'){ const a = state.active, live = a && a.day===state.cur && a.task===name && ['running','paused'].includes(a.phase) && e===last(task,'s');
+html += <div class="session">الجلسة ${ORD[n] || 'رقم '+(n+1)}: ${phrase(e.planned)}</div> <div class="sub">بدأت <span class="ltr">${timeOfDay(e.at).slice(0,-2)}</span> ${timeOfDay(e.at).slice(-1)}${live ? '' : ' · الوقت الفعلي: '+phrase(segMs(e))}</div>; n++; }
+if(e.t==='p' && e.end!=null) html += pauseEntry(e, name, i);
+if(e.t==='b') html += <div class="entry"><span>${e.after?'استراحة بعد الإنجاز':'استراحة'} ${phrase(e.planned)}${e.end!=null && e.planned-(e.end-e.at)>999 ?  (الفعلي ${phrase(e.end-e.at)}) : ''}</span></div>;
+if(e.t==='d') html += <div class="entry" style="color:var(--ok)"><span>تم إنجاز المهمة الساعة <span class="ltr">${timeOfDay(e.at).slice(0,-2)}</span> ${timeOfDay(e.at).slice(-1)}</span></div>;
+});
+if(task.done){ const t = taskTotals(task);
+html += <div class="total">الوقت الإجمالي: ${phrase(t.all)}</div> <div class="sub">الجلسات ${short(t.s)} · الاستراحات ${short(t.b)} · التوقفات ${short(t.p)}</div>; }
+return <h2>سجل المهمة</h2><div class="card">${html}</div>;
 }
-
 function picker(){
-  const list = openTasks(state.cur);
-  if(!list.length) return '<div class="sub center">أنجزت كل مهام اليوم.</div>';
-  return list.map(n => `<button class="task" data-act="next" data-n="${esc(n)}"><span class="name">${esc(n)}</span>${ARROW}</button>`).join('');
+const list = openTasks(state.cur);
+if(!list.length) return 'أنجزت كل مهام اليوم.';
+return list.map(n => <button class="task" data-act="next" data-n="${esc(n)}"><span class="name">${esc(n)}</span>${ARROW}</button>).join('');
 }
-
 function viewTask(){
-  const name = ui.task;
-  if(!name) return '<div class="card center sub">اختر مهمة من الصفحة الرئيسية.</div>';
-  const task = getTask(name), a = state.active;
-  const mine = a && a.day===state.cur && a.task===name;
-  const busy = a && !mine && !AFTER.includes(a.phase);
-  const count = task.ev.filter(e => e.t==='s').length;
-  let main = '', extra = '';
-
-  if(task.done) main = `<div class="banner ok">${CHECK(30)}<span>تم إنجاز مهمة ${esc(name)}</span></div>`;
-
-  if(mine){
-    const ph = a.phase;
-    if(ph==='running' || ph==='paused') main = `<div class="card center">
-        <div class="sub">الجلسة ${ORD[count-1]||count}${ph==='paused'?' · متوقفة مؤقتاً':''}</div>
-        <div class="clock ltr ${ph==='paused'?'dim':''}" data-live="count"></div>
-        <button class="btn" data-act="change">تغيير المدة</button>
-        <button class="link" data-act="leave">ترك المهمة دون إنجاز</button></div>`;
-    if(ph==='ended') main = `<div class="card"><div class="banner">انتهت الجلسة!</div>
-        <button class="btn primary" data-act="toBreak">تحديد وقت الاستراحة</button></div>`;
-    if(ph==='breakSetup') main = `<div class="card">${stepper('brk', ui.brk, [5,10,15,20])}
-        <button class="btn primary" data-act="startBreak">ابدأ الاستراحة</button>
-        <button class="link" data-act="leave">ترك المهمة دون إنجاز</button></div>`;
-    if(ph==='break') main = `<div class="card center"><div class="sub">استراحة</div><div class="clock ltr" data-live="count"></div>
-        <button class="btn" data-act="stopBreak">إنهاء الاستراحة</button>
-        <button class="link" data-act="leave">ترك المهمة دون إنجاز</button></div>`;
-    if(ph==='breakEnded') main = `<div class="card"><div class="banner">انتهت الاستراحة</div>
-        <button class="btn primary" data-act="again">إكمال الجلسة ${ORD[count]||'التالية'}</button></div>`;
-
-    if(ph==='afterDone') extra = `<div class="card">
-        <button class="btn primary" data-act="pickNext">الانتقال لمهمة ثانية ${svg(ui.picker?'<path d="M6 15l6-6 6 6"/>':'<path d="M6 9l6 6 6-6"/>')}</button>
-        ${ui.picker ? `<div style="margin-top:10px">${picker()}</div>` : ''}
-        <button class="btn" data-act="toBreak">أخذ استراحة</button></div>`;
-    if(ph==='doneBreakSetup') extra = `<div class="card">${stepper('brk', ui.brk, [5,10,15,20])}
-        <button class="btn primary" data-act="startBreak">ابدأ الاستراحة</button></div>`;
-    if(ph==='doneBreak') extra = `<div class="card center"><div class="sub">استراحة</div><div class="clock ltr" data-live="count"></div>
-        <button class="btn" data-act="stopBreak">إنهاء الاستراحة</button></div>`;
-    if(ph==='doneBreakEnded') extra = `<div class="card"><div class="banner">انتهت الاستراحة</div>
-        <button class="btn primary" data-act="pickNext">الانتقال لمهمة ثانية</button>
-        ${ui.picker ? `<div style="margin-top:10px">${picker()}</div>` : ''}</div>`;
-
-    if(doneVisible()) extra += `<button class="btn ok" data-act="finish">أنجزت المهمة ${CHECK(30)}</button>`;
-
-    if(!task.done){
-      const pauses = task.ev.map((e,i) => [e,i]).filter(([e]) => e.t==='p' && e.end!=null);
-      if(ph==='running' || ph==='paused' || pauses.length) extra += `<div class="card">
-        ${ph==='running' || ph==='paused' ? `<button class="btn" data-act="pause" ${ph==='paused'?'disabled':''}>إيقاف مؤقت</button>` : '<div class="sub">سجل التوقفات المؤقتة</div>'}
-        ${ph==='paused' ? `<div class="pauseline"><b class="ltr" data-live="pause"></b><button class="btn primary" data-act="resume">إكمال</button></div>` : ''}
-        ${pauses.map(([e,i]) => pauseEntry(e,name,i)).join('')}</div>`;
-    }
-  } else if(!task.done){
-    main = busy
-      ? `<div class="card center"><div class="sub">يوجد مؤقت قائم في مهمة</div><h1>${esc(a.task)}</h1>
-          <button class="btn primary" data-act="toActive">فتح المهمة</button></div>`
-      : `<div class="card"><div class="sub center">مدة الجلسة ${ORD[count]||''}</div>${stepper('mins', ui.mins, [10,25,30,45,60])}
-          <button class="btn primary" data-act="start">بدأ</button></div>`;
-  }
-  return `<button class="link" style="margin:0 0 8px" data-act="home">رجوع</button>
-    <h1 class="center">${esc(name)}</h1>${main}${extra}${record(name, task)}`;
+const name = ui.task;
+if(!name) return 'اختر مهمة من الصفحة الرئيسية.';
+const task = getTask(name), a = state.active;
+const mine = a && a.day===state.cur && a.task===name;
+const busy = a && !mine && !AFTER.includes(a.phase);
+const count = task.ev.filter(e => e.t==='s').length;
+let main = '', extra = '';
+if(task.done) main = <div class="banner ok">${CHECK(30)}<span>تم إنجاز مهمة ${esc(name)}</span></div>;
+if(mine){
+const ph = a.phase;
+if(ph==='running' || ph==='paused') main = <div class="card center"> <div class="sub">الجلسة ${ORD[count-1]||count}${ph==='paused'?' · متوقفة مؤقتاً':''}</div> <div class="clock ltr ${ph==='paused'?'dim':''}" data-live="count"></div> <button class="btn" data-act="change">تغيير المدة</button> <button class="link" data-act="leave">ترك المهمة دون إنجاز</button></div>;
+if(ph==='ended') main = <div class="card"><div class="banner">انتهت الجلسة!</div> <button class="btn primary" data-act="toBreak">تحديد وقت الاستراحة</button></div>;
+if(ph==='breakSetup') main = <div class="card">${stepper('brk', ui.brk, [5,10,15,20])} <button class="btn primary" data-act="startBreak">ابدأ الاستراحة</button> <button class="link" data-act="leave">ترك المهمة دون إنجاز</button></div>;
+if(ph==='break') main = <div class="card center"><div class="sub">استراحة</div><div class="clock ltr" data-live="count"></div> <button class="btn" data-act="stopBreak">إنهاء الاستراحة</button> <button class="link" data-act="leave">ترك المهمة دون إنجاز</button></div>;
+if(ph==='breakEnded') main = <div class="card"><div class="banner">انتهت الاستراحة</div> <button class="btn primary" data-act="again">إكمال الجلسة ${ORD[count]||'التالية'}</button></div>;
+if(ph==='afterDone') extra = <div class="card"> <button class="btn primary" data-act="pickNext">الانتقال لمهمة ثانية ${svg(ui.picker?'<path d="M6 15l6-6 6 6"/>':'<path d="M6 9l6 6 6-6"/>')}</button> ${ui.picker ? ${picker()} : ''} <button class="btn" data-act="toBreak">أخذ استراحة</button></div>;
+if(ph==='doneBreakSetup') extra = <div class="card">${stepper('brk', ui.brk, [5,10,15,20])} <button class="btn primary" data-act="startBreak">ابدأ الاستراحة</button></div>;
+if(ph==='doneBreak') extra = <div class="card center"><div class="sub">استراحة</div><div class="clock ltr" data-live="count"></div> <button class="btn" data-act="stopBreak">إنهاء الاستراحة</button></div>;
+if(ph==='doneBreakEnded') extra = <div class="card"><div class="banner">انتهت الاستراحة</div> <button class="btn primary" data-act="pickNext">الانتقال لمهمة ثانية</button> ${ui.picker ? ${picker()} : ''}</div>;
+if(doneVisible()) extra += <button class="btn ok" data-act="finish">أنجزت المهمة ${CHECK(30)}</button>;
+if(!task.done){
+const pauses = task.ev.map((e,i) => [e,i]).filter(([e]) => e.t==='p' && e.end!=null);
+if(ph==='running' || ph==='paused' || pauses.length) extra += <div class="card"> ${ph==='running' || ph==='paused' ? <button class="btn" data-act="pause" ${ph==='paused'?'disabled':''}>إيقاف مؤقت: '<div class="sub">سجل التوقفات المؤقتة</div>'} ${ph==='paused' ?إكمال : ''} ${pauses.map(([e,i]) => pauseEntry(e,name,i)).join('')}</div>;
 }
-
+} else if(!task.done){
+main = busy
+? <div class="card center"><div class="sub">يوجد مؤقت قائم في مهمة</div><h1>${esc(a.task)}</h1> <button class="btn primary" data-act="toActive">فتح المهمة</button></div>
+: <div class="card"><div class="sub center">مدة الجلسة ${ORD[count]||''}</div>${stepper('mins', ui.mins, [10,25,30,45,60])} <button class="btn primary" data-act="start">بدأ</button></div>;
+}
+return <button class="link" style="margin:0 0 8px" data-act="home">رجوع</button> <h1 class="center">${esc(name)}</h1>${main}${extra}${record(name, task)};
+}
 function viewSettings(){
-  const s = state.settings;
-  const seg = (k, opts) => `<div class="seg">${opts.map(([v,t]) => `<button class="${s[k]===v?'on':''}" data-act="set" data-k="${k}" data-v="${v}">${t}</button>`).join('')}</div>`;
-  return `<h1>الإعدادات</h1>
-    ${storageOK ? '' : '<div class="card" style="color:var(--danger)">التخزين غير متاح هنا، والبيانات لن تُحفظ بعد الإغلاق. افتح الملف في متصفح Chrome.</div>'}
-    <h2>المظهر</h2><div class="card">
-      <label>لون الواجهة</label>${seg('theme',[['navy','كحلي'],['gray','رمادي']])}
-      <label>الإضاءة</label>${seg('mode',[['dark','ليلي'],['light','نهاري']])}</div>
-    <h2>المنبه</h2><div class="card">
-      <label for="tone">النغمة</label><select id="tone">
-        ${[['bell','جرس'],['chime','رنين هادئ'],['alarm','منبه قوي']].map(([v,t]) => `<option value="${v}" ${s.tone===v?'selected':''}>${t}</option>`).join('')}</select>
-      <label for="vol">مستوى الصوت <span class="ltr" id="volv">${s.volume}%</span></label><input type="range" id="vol" min="10" max="100" step="5" value="${s.volume}">
-      <div class="switch"><span>الاهتزاز مع الجرس</span><input type="checkbox" id="vib" ${s.vibrate?'checked':''} aria-label="الاهتزاز"></div>
-      <div class="switch"><span>العداد في لوحة الإشعارات<div class="sub">يظهر أثناء الجلسات والاستراحات، وقد يوقف أي صوت آخر في الهاتف</div></span><input type="checkbox" id="ntf" ${s.notif?'checked':''} aria-label="العداد في الإشعارات"></div>
-      <button class="btn" data-act="test">تجربة الجرس</button></div>
-    <h2>النسخة الاحتياطية</h2><div class="card">
-      <div class="sub">احفظ الملف قبل حذف البرنامج، ثم استعده بعد تثبيته.</div>
-      <button class="btn primary" data-act="export">حفظ نسخة احتياطية</button>
-      <button class="btn" data-act="import">استعادة من ملف</button>
-      <button class="btn" data-act="copy">نسخ النسخة كنص</button>
-      <button class="btn" data-act="paste">استعادة من نص</button>
-      <div class="sub center" id="bmsg"></div>
-      <input type="file" id="file" accept=".json,application/json,text/plain" hidden></div>
-    <h2>اليوم</h2><div class="card"><button class="btn" data-act="editDay">تغيير وقت بدء اليوم</button></div>`;
+const s = state.settings;
+const seg = (k, opts) => <div class="seg">${opts.map(([v,t]) => ${t}).join('')}</div>;
+return `الإعدادات
+${storageOK ? '' : 'التخزين غير متاح هنا، والبيانات لن تُحفظ بعد الإغلاق.'}
+المظهر
+لون الواجهة
+${seg('theme',[['navy','كحلي'],['gray','رمادي']])}
+الإضاءة
+${seg('mode',[['dark','ليلي'],['light','نهاري']])}
+المنبه
+النغمة
+${[['bell','جرس'],['chime','رنين هادئ'],['alarm','منبه قوي']].map(([v,t]) => <option value="${v}" ${s.tone===v?'selected':''}>${t}</option>).join('')}
+مستوى الصوت ${s.volume}%
+الاهتزاز مع الجرس<input type="checkbox" id="vib" ${s.vibrate?'checked':''} aria-label="الاهتزاز">
+العداد في لوحة الإشعاراتيعرض العداد التصاعدي الرئيسي لليوم وعداد المهام في لوحة الإشعارات<input type="checkbox" id="ntf" ${s.notif?'checked':''} aria-label="العداد في الإشعارات">
+تجربة الجرس
+النسخة الاحتياطية
+احفظ الملف قبل حذف البرنامج، ثم استعده بعد تثبيته.
+حفظ نسخة احتياطية
+استعادة من ملف
+نسخ النسخة كنص
+استعادة من نص
+
+
+اليومتغيير وقت بدء اليوم`;
 }
-
-const ICONS = {home:'<path d="M3 11l9-7 9 7M5 10v10h14V10"/>', task:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',
-  settings:'<path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>'};
-
+const ICONS = {home:'', task:'',
+settings:''};
 let lastSig = '';
 const signature = () => { const a = state.active || {}; return [needStart(), ui.page, ui.task, a.phase, a.chosen, a.silent, ringing(), doneVisible(), day() && Date.now()>=day().start+DAY_MS].join('|'); };
 function render(){
-  Object.assign(document.body.dataset, {theme:state.settings.theme, mode:state.settings.mode});
-  $('meta[name=theme-color]').content = getComputedStyle(document.body).getPropertyValue('--bg').trim();
-  const start = needStart();
-  $('#app').innerHTML = start ? viewStart() : ui.page==='task' ? viewTask() : ui.page==='settings' ? viewSettings() : viewHome();
-  $('#nav').style.display = start ? 'none' : 'flex';
-  $('#nav').innerHTML = [['home','الرئيسية'],['task','المؤقت'],['settings','الإعدادات']]
-    .map(([p,t]) => `<button class="${ui.page===p?'on':''}" data-act="nav" data-p="${p}">${svg(ICONS[p])}${t}</button>`).join('');
-  const a = state.active, away = a && !start && !(ui.page==='task' && ui.task===a.task);
-  const ring = ringing();
-  const why = a && ({ended:'انتهت الجلسة!', paused:'طال الإيقاف المؤقت', breakEnded:'انتهت الاستراحة', doneBreakEnded:'انتهت الاستراحة', afterDone:'اختر مهمة أو استراحة'})[a.phase];
-  $('#top').innerHTML = away && (ring || ['running','paused','break','doneBreak'].includes(a.phase))
-    ? `<button class="${ring?'ring':''}" data-act="toActive">${esc(a.task)} · ${ring ? why : '<span class="ltr" data-live="badge2"></span>'}</button>` : '';
-  lastSig = signature();
-  updateLive();
+Object.assign(document.body.dataset, {theme:state.settings.theme, mode:state.settings.mode});
+$('meta[name=theme-color]').content = getComputedStyle(document.body).getPropertyValue('--bg').trim();
+const start = needStart();
+$('#app').innerHTML = start ? viewStart() : ui.page==='task' ? viewTask() : ui.page==='settings' ? viewSettings() : viewHome();
+$('#nav').style.display = start ? 'none' : 'flex';
+$('#nav').innerHTML = [['home','الرئيسية'],['task','المؤقت'],['settings','الإعدادات']]
+.map(([p,t]) => <button class="${ui.page===p?'on':''}" data-act="nav" data-p="${p}">${svg(ICONS[p])}${t}</button>).join('');
+const a = state.active, away = a && !start && !(ui.page==='task' && ui.task===a.task);
+const ring = ringing();
+const why = a && ({ended:'انتهت الجلسة!', paused:'طال الإيقاف المؤقت', breakEnded:'انتهت الاستراحة', doneBreakEnded:'انتهت الاستراحة', afterDone:'اختر مهمة أو استراحة'})[a.phase];
+$('#top').innerHTML = away && (ring || ['running','paused','break','doneBreak'].includes(a.phase))
+? <button class="${ring?'ring':''}" data-act="toActive">${esc(a.task)} · ${ring ? why : '<span class="ltr" data-live="badge2"></span>'}</button> : '';
+lastSig = signature();
+updateLive();
 }
 function activeClock(){
-  const a = state.active; if(!a) return '';
-  if(a.phase==='paused') return countdown(a.left);
-  if(['running','break','doneBreak'].includes(a.phase)) return countdown(a.endAt-Date.now());
-  return '00:00';
+const a = state.active; if(!a) return '';
+if(a.phase==='paused') return countdown(a.left);
+if(['running','break','doneBreak'].includes(a.phase)) return countdown(a.endAt-Date.now());
+return '00:00';
 }
 function updateLive(){
-  if(needStart()) return;
-  const set = (k,v) => document.querySelectorAll(`[data-live="${k}"]`).forEach(el => { if(el.textContent!==v) el.textContent = v; });
-  const st = dayStats();
-  set('elapsed', hms(st.elapsed));
-  set('remaining', remainingText(day().start + DAY_MS - Math.max(Date.now(), day().start)));
-  for(const k of ['s','b','p','free']) set(k, short(st[k]));
-  const a = state.active; if(!a) return;
-  set('count', activeClock());
-  const label = a.phase==='paused' ? 'متوقف' : ['break','doneBreak'].includes(a.phase) ? 'استراحة' : '';
-  const badge = ['running','paused','break','doneBreak'].includes(a.phase) ? activeClock() : '';
-  set('badge', badge); set('badge2', (label?label+' ':'') + badge);
-  if(a.phase==='paused'){ const p = last(activeTask(),'p'); set('pause', countdown(Math.floor((Date.now()-p.at)/1000)*1000)); }
+if(needStart()) return;
+const set = (k,v) => document.querySelectorAll([data-live="${k}"]).forEach(el => { if(el.textContent!==v) el.textContent = v; });
+const st = dayStats();
+set('elapsed', hms(st.elapsed));
+set('remaining', remainingText(day().start + DAY_MS - Math.max(Date.now(), day().start)));
+for(const k of ['s','b','p','free']) set(k, short(st[k]));
+const a = state.active; if(!a) return;
+set('count', activeClock());
+const label = a.phase==='paused' ? 'متوقف' : ['break','doneBreak'].includes(a.phase) ? 'استراحة' : '';
+const badge = ['running','paused','break','doneBreak'].includes(a.phase) ? activeClock() : '';
+set('badge', badge); set('badge2', (label?label+' ':'') + badge);
+if(a.phase==='paused'){ const p = last(activeTask(),'p'); set('pause', countdown(Math.floor((Date.now()-p.at)/1000)*1000)); }
 }
-
-/* ---------- النوافذ ---------- */
 let modalKind = null;
 function openModal(kind, title, body, onOk, {okText='تأكيد', valid=()=>true}={}){
-  modalKind = kind;
-  const m = $('#modal');
-  m.innerHTML = `<div class="dialog"><h3>${title}</h3>${body}<div class="row"><button class="btn" id="mcancel">إلغاء</button><button class="btn primary" id="mok">${okText}</button></div></div>`;
-  m.classList.add('open');
-  const ok = $('#mok'), check = () => ok.disabled = !valid();
-  m.oninput = e => { const v = toEn(e.target.value); if(v!==e.target.value) e.target.value = v; check(); };
-  $('#mcancel').onclick = closeModal;
-  ok.onclick = () => { if(!valid() || onOk()===false) return; closeModal(); save(); render(); syncSound(); };
-  check();
-  const f = m.querySelector('input,textarea'); if(f) f.focus();
+modalKind = kind;
+const m = $('#modal');
+m.innerHTML = <div class="dialog"><h3>${title}</h3>${body}<div class="row"><button class="btn" id="mcancel">إلغاء</button><button class="btn primary" id="mok">${okText}</button></div></div>;
+m.classList.add('open');
+const ok = $('#mok'), check = () => ok.disabled = !valid();
+m.oninput = e => { const v = toEn(e.target.value); if(v!==e.target.value) e.target.value = v; check(); };
+$('#mcancel').onclick = closeModal;
+ok.onclick = () => { if(!valid() || onOk()===false) return; closeModal(); save(); render(); syncSound(); };
+check();
+const f = m.querySelector('input,textarea'); if(f) f.focus();
 }
 function closeModal(){ modalKind = null; $('#modal').classList.remove('open'); $('#modal').innerHTML = ''; }
-window.onAndroidBack = () => { if(modalKind){ closeModal(); return true; } if(ui.page!=='home'){ go('home'); return true; } return false; };
-
 function editPause(name, i){
-  const p = getTask(name).ev[i], sec = Math.round(pauseMs(p)/1000);
-  openModal('edit','تعديل التوقف المؤقت', `<label for="er">السبب</label><input class="field" id="er" value="${esc(p.reason)}" maxlength="120">
-    <div class="row"><div><label for="em">الدقائق</label><input class="field" id="em" inputmode="numeric" value="${Math.floor(sec/60)}"></div>
-    <div><label for="es">الثواني</label><input class="field" id="es" inputmode="numeric" value="${sec%60}"></div></div>`,
-    () => { const ms = (+$('#em').value*60 + +$('#es').value)*1000; p.reason = $('#er').value.trim(); if(Math.round(pauseMs(p)/1000)*1000!==ms) p.dur = ms; },
-    {valid: () => $('#er').value.trim() && /^\d{1,3}$/.test($('#em').value) && /^[0-5]?\d$/.test($('#es').value)});
+const p = getTask(name).ev[i], sec = Math.round(pauseMs(p)/1000);
+openModal('edit','تعديل التوقف المؤقت', <label for="er">السبب</label><input class="field" id="er" value="${esc(p.reason)}" maxlength="120"> <div class="row"><div><label for="em">الدقائق</label><input class="field" id="em" inputmode="numeric" value="${Math.floor(sec/60)}"></div> <div><label for="es">الثواني</label><input class="field" id="es" inputmode="numeric" value="${sec%60}"></div></div>,
+() => { const ms = (+$('#em').value*60 + +$('#es').value)*1000; p.reason = $('#er').value.trim(); if(Math.round(pauseMs(p)/1000)*1000!==ms) p.dur = ms; },
+{valid: () => $('#er').value.trim() && /^\d{1,3}$/.test($('#em').value) && /^[0-5]?\d$/.test($('#es').value)});
 }
 function importText(text){
-  let o; try{ o = JSON.parse(text); }catch(e){ return false; }
-  if(!o || o.app!=='waqt-tracker' || !o.state || typeof o.state.days!=='object') return false;
-  state = normalize(o.state); ui.task = null; save(); return true;
+let o; try{ o = JSON.parse(text); }catch(e){ return false; }
+if(!o || o.app!=='waqt-tracker' || !o.state || typeof o.state.days!=='object') return false;
+state = normalize(o.state); ui.task = null; save(); return true;
 }
 const backupText = () => JSON.stringify({app:'waqt-tracker', savedAt:Date.now(), state});
-
-/* ---------- الأحداث ---------- */
 const clampMin = v => Math.min(600, Math.max(1, parseInt(v,10) || 1));
 const ACTS = {
-  openStart(){ ui.startOpen = true; },
-  startNow(){ startDay(Date.now()); },
-  startPick(){ ui.pick = true; },
-  startAt(){ const ts = readTime(); if(ts===null) return false; startDay(ts); },
-  nav(el){ go(el.dataset.p); },
-  home(){ go('home'); },
-  open(el){ go('task', el.dataset.n); },
-  toActive(){ go('task', state.active.task); },
-  step(el){ const k = el.dataset.k; ui[k] = clampMin(ui[k] + +el.dataset.d); },
-  chip(el){ ui[el.dataset.k] = +el.dataset.v; },
-  start(){ startSession(ui.task, ui.mins*60000); },
-  change(){
-    openModal('change','تغيير المدة', `<label for="cm">المدة الجديدة بالدقائق</label><input class="field" id="cm" inputmode="numeric" maxlength="3" value="${ui.mins}">`,
-      () => { ui.mins = clampMin($('#cm').value); if(['running','paused'].includes(state.active.phase)) changeDuration(ui.mins*60000); },
-      {valid: () => /^\d{1,3}$/.test($('#cm').value) && +$('#cm').value>0});
-  },
-  pause(){
-    openModal('pause','سبب الإيقاف المؤقت؟', '<input class="field" id="pr" maxlength="120" autocomplete="off" aria-label="سبب الإيقاف">',
-      () => pause($('#pr').value.trim()), {valid: () => $('#pr').value.trim().length>0});
-  },
-  resume(){ resume(); },
-  finish(){ finishTask(); },
-  toBreak(){ const a = state.active; if(a.phase==='afterDone'){ a.phase='doneBreakSetup'; a.chosen=true; } else a.phase='breakSetup'; ui.picker = false; },
-  startBreak(){ startBreak(ui.brk*60000); },
-  stopBreak(){ endBreak(Date.now(), true); },
-  again(){ const s = last(activeTask(),'s'), n = state.active.task; startSession(n, s.set || s.planned); },
-  leave(){ openModal('leave','ترك المهمة دون إنجاز؟', '<div class="sub">يبقى ما سجلته، وتبقى المهمة غير منجزة.</div>', () => { closeOpen(); state.active = null; }); },
-  pickNext(){ const a = state.active; ui.picker = !ui.picker; a.chosen = true; if(a.phase==='doneBreakEnded') a.silent = true; },
-  next(el){ closeOpen(); state.active = null; save(); go('task', el.dataset.n); },
-  edit(el){ editPause(el.dataset.n, +el.dataset.i); },
-  set(el){ state.settings[el.dataset.k] = el.dataset.v; },
-  test(){ previewUntil = Date.now()+2500; bell.currentTime = 0; bell.play().catch(()=>{}); if(state.settings.vibrate && navigator.vibrate) navigator.vibrate([300,150,300]); return false; },
-  export(){
-    if(window.AndroidBridge){ AndroidBridge.saveBackup(`time-tracker-backup-${ymd(Date.now())}.json`, backupText()); $('#bmsg').textContent = 'اختر مكاناً لحفظ الملف.'; return false; }
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([backupText()], {type:'application/json'}));
-    a.download = `time-tracker-backup-${ymd(Date.now())}.json`;
-    document.body.appendChild(a); a.click(); a.remove();
-    $('#bmsg').textContent = 'تأكد من وجود الملف في مجلد التنزيلات.'; return false;
-  },
-  import(){ $('#file').click(); return false; },
-  copy(){
-    const msg = $('#bmsg');
-    (navigator.clipboard ? navigator.clipboard.writeText(backupText()) : Promise.reject())
-      .then(() => msg.textContent = 'تم النسخ. الصقه في مكان آمن.', () => msg.textContent = 'تعذر النسخ هنا.');
-    return false;
-  },
-  paste(){
-    openModal('paste','استعادة من نص', '<textarea class="field" id="bt" rows="5" aria-label="نص النسخة"></textarea><div class="sub">ستُستبدل البيانات الحالية.</div><div class="sub" id="perr" style="color:var(--danger)"></div>',
-      () => { if(!importText($('#bt').value)){ $('#perr').textContent = 'النص ليس نسخة صالحة.'; return false; } }, {valid: () => $('#bt').value.trim().length>0});
-    return false;
-  },
-  editDay(){
-    openModal('day','تغيير وقت بدء اليوم', timeInputs(), () => { const ts = readTime(); if(ts===null) return false; day().start = ts; });
-    return false;
-  }
+openStart(){ ui.startOpen = true; },
+startNow(){ startDay(Date.now()); },
+startPick(){ ui.pick = true; },
+startAt(){ const ts = readTime(); if(ts===null) return false; startDay(ts); },
+nav(el){ go(el.dataset.p); },
+home(){ go('home'); },
+open(el){ go('task', el.dataset.n); },
+toActive(){ go('task', state.active.task); },
+step(el){ const k = el.dataset.k; ui[k] = clampMin(ui[k] + +el.dataset.d); },
+chip(el){ ui[el.dataset.k] = +el.dataset.v; },
+start(){ startSession(ui.task, ui.mins60000); },
+change(){
+openModal('change','تغيير المدة', <label for="cm">المدة الجديدة بالدقائق</label><input class="field" id="cm" inputmode="numeric" maxlength="3" value="${ui.mins}">,
+() => { ui.mins = clampMin($('#cm').value); if(['running','paused'].includes(state.active.phase)) changeDuration(ui.mins60000); },
+{valid: () => /^\d{1,3}$/.test($('#cm').value) && +$('#cm').value>0});
+},
+pause(){
+openModal('pause','سبب الإيقاف المؤقت؟', '',
+() => pause($('#pr').value.trim()), {valid: () => $('#pr').value.trim().length>0});
+},
+resume(){ resume(); },
+finish(){ finishTask(); },
+toBreak(){ const a = state.active; if(a.phase==='afterDone'){ a.phase='doneBreakSetup'; a.chosen=true; } else a.phase='breakSetup'; ui.picker = false; },
+startBreak(){ startBreak(ui.brk*60000); },
+stopBreak(){ endBreak(Date.now(), true); },
+again(){ const s = last(activeTask(),'s'), n = state.active.task; startSession(n, s.set || s.planned); },
+leave(){ openModal('leave','ترك المهمة دون إنجاز؟', 'يبقى ما سجلته، وتبقى المهمة غير منجزة.', () => { closeOpen(); state.active = null; }); },
+pickNext(){ const a = state.active; ui.picker = !ui.picker; a.chosen = true; if(a.phase==='doneBreakEnded') a.silent = true; },
+next(el){ closeOpen(); state.active = null; save(); go('task', el.dataset.n); },
+edit(el){ editPause(el.dataset.n, +el.dataset.i); },
+set(el){ state.settings[el.dataset.k] = el.dataset.v; },
+addSec(){
+openModal('addSec', 'إضافة مهمة ثانوية',
+'اسم المهمة',
+() => {
+const name = $('#sn').value.trim();
+if(!name) return false;
+if(dayTasks(state.cur).includes(name)) return;
+const d = day();
+if(!d.extraTasks) d.extraTasks = [];
+d.extraTasks.push(name);
+},
+{valid: () => $('#sn').value.trim().length > 0});
+return false;
+},
+test(){ previewUntil = Date.now()+2500; bell.currentTime = 0; bell.play().catch(()=>{}); if(state.settings.vibrate && navigator.vibrate) navigator.vibrate([300,150,300]); return false; },
+export(){
+const fname = time-tracker-backup-${ymd(Date.now())}.json;
+if(window.AndroidBridge && window.AndroidBridge.saveBackup){
+window.AndroidBridge.saveBackup(fname, backupText());
+return false;
+}
+const a = document.createElement('a');
+a.href = URL.createObjectURL(new Blob([backupText()], {type:'application/json'}));
+a.download = fname;
+document.body.appendChild(a); a.click(); a.remove();
+$('#bmsg').textContent = 'تأكد من وجود الملف في مجلد التنزيلات.'; return false;
+},
+import(){ $('#file').click(); return false; },
+copy(){
+const msg = $('#bmsg');
+(navigator.clipboard ? navigator.clipboard.writeText(backupText()) : Promise.reject())
+.then(() => msg.textContent = 'تم النسخ. الصقه في مكان آمن.', () => msg.textContent = 'تعذر النسخ هنا.');
+return false;
+},
+paste(){
+openModal('paste','استعادة من نص', 'ستُستبدل البيانات الحالية.',
+() => { if(!importText($('#bt').value)){ $('#perr').textContent = 'النص ليس نسخة صالحة.'; return false; } }, {valid: () => $('#bt').value.trim().length>0});
+return false;
+},
+editDay(){
+openModal('day','تغيير وقت بدء اليوم', timeInputs(), () => { const ts = readTime(); if(ts===null) return false; day().start = ts; });
+return false;
+}
 };
 document.addEventListener('click', e => {
-  const el = e.target.closest('[data-act]');
-  if(el && !el.disabled){
-    const name = el.dataset.act, r = ACTS[name](el);
-    if(r!==false && !['pause','change','leave','edit'].includes(name)){ save(); render(); }
-  }
-  syncSound();
+const el = e.target.closest('[data-act]');
+if(el && !el.disabled){
+const name = el.dataset.act, r = ACTSname;
+if(r!==false && !['pause','change','leave','edit','addSec'].includes(name)){ save(); render(); }
+}
+syncSound();
 });
 document.addEventListener('input', e => {
-  const t = e.target;
-  if(t.dataset && t.dataset.k && t.tagName==='INPUT'){
-    t.value = toEn(t.value).replace(/\D/g,'');
-    if(t.value) ui[t.dataset.k] = clampMin(t.value);
-  }
-  if(t.id==='vol'){ state.settings.volume = +t.value; $('#volv').textContent = t.value+'%'; save(); }
+const t = e.target;
+if(t.dataset && t.dataset.k && t.tagName==='INPUT'){
+t.value = toEn(t.value).replace(/\D/g,'');
+if(t.value) ui[t.dataset.k] = clampMin(t.value);
+}
+if(t.id==='vol'){ state.settings.volume = +t.value; $('#volv').textContent = t.value+'%'; save(); }
 });
 document.addEventListener('change', e => {
-  const t = e.target, s = state.settings;
-  if(t.dataset && t.dataset.k && t.tagName==='INPUT') t.value = ui[t.dataset.k];
-  if(t.id==='tone'){ s.tone = t.value; save(); buildBell(); }
-  if(t.id==='vol') buildBell();
-  if(t.id==='vib'){ s.vibrate = t.checked; save(); }
-  if(t.id==='ntf'){ s.notif = t.checked; save(); syncSound(); }
-  if(t.id==='file' && t.files[0]){
-    t.files[0].text().then(text => {
-      openModal('restore','استعادة النسخة؟', '<div class="sub">ستُستبدل البيانات الحالية بمحتوى الملف.</div><div class="sub" id="perr" style="color:var(--danger)"></div>',
-        () => { if(!importText(text)){ $('#perr').textContent = 'الملف ليس نسخة صالحة.'; return false; } buildBell(); });
-      t.value = '';
-    });
-  }
+const t = e.target, s = state.settings;
+if(t.dataset && t.dataset.k && t.tagName==='INPUT') t.value = ui[t.dataset.k];
+if(t.id==='tone'){ s.tone = t.value; save(); buildBell(); }
+if(t.id==='vol') buildBell();
+if(t.id==='vib'){ s.vibrate = t.checked; save(); }
+if(t.id==='ntf'){ s.notif = t.checked; save(); syncSound(); }
+if(t.id==='file' && t.files[0]){
+t.files[0].text().then(text => {
+openModal('restore','استعادة النسخة؟', 'ستُستبدل البيانات الحالية بمحتوى الملف.',
+() => { if(!importText(text)){ $('#perr').textContent = 'الملف ليس نسخة صالحة.'; return false; } buildBell(); });
+t.value = '';
 });
-
-/* ---------- الصوت ---------- */
+}
+});
 function wavURL(seconds, rate, fn){
-  const n = Math.floor(seconds*rate), v = new DataView(new ArrayBuffer(44+n*2));
-  const str = (o,s) => [...s].forEach((c,i) => v.setUint8(o+i, c.charCodeAt(0)));
-  str(0,'RIFF'); v.setUint32(4,36+n*2,true); str(8,'WAVEfmt '); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
-  v.setUint32(24,rate,true); v.setUint32(28,rate*2,true); v.setUint16(32,2,true); v.setUint16(34,16,true); str(36,'data'); v.setUint32(40,n*2,true);
-  for(let i=0;i<n;i++) v.setInt16(44+i*2, Math.max(-1,Math.min(1,fn(i/rate,i)))*32767, true);
-  return URL.createObjectURL(new Blob([v.buffer], {type:'audio/wav'}));
+const n = Math.floor(secondsrate), v = new DataView(new ArrayBuffer(44+n2));
+const str = (o,s) => [...s].forEach((c,i) => v.setUint8(o+i, c.charCodeAt(0)));
+str(0,'RIFF'); v.setUint32(4,36+n2,true); str(8,'WAVEfmt '); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
+v.setUint32(24,rate,true); v.setUint32(28,rate2,true); v.setUint16(32,2,true); v.setUint16(34,16,true); str(36,'data'); v.setUint32(40,n2,true);
+for(let i=0;i<n;i++) v.setInt16(44+i2, Math.max(-1,Math.min(1,fn(i/rate,i)))32767, true);
+return URL.createObjectURL(new Blob([v.buffer], {type:'audio/wav'}));
 }
-const bell = new Audio(), keep = new Audio();
-bell.loop = keep.loop = true;
+const bell = new Audio();
+bell.loop = true;
 function buildBell(){
-  const {tone, volume} = state.settings, g = volume/100, TAU = Math.PI*2;
-  const ding = (t,f) => t<0 ? 0 : Math.exp(-3.2*t) * (Math.sin(TAU*f*t) + .5*Math.sin(TAU*f*2.76*t)*Math.exp(-3*t) + .25*Math.sin(TAU*f*5.4*t)*Math.exp(-6*t)) * .55;
-  const waves = {
-    bell: t => (ding(t,880) + ding(t-.45,880))*g,
-    chime: t => (ding(t,659) + ding(t-.35,523))*g*.8,
-    alarm: t => (t<1 && (t%.25)<.16) ? Math.sin(TAU*1500*t)*g*.9 : 0
-  };
-  const playing = !bell.paused;
-  bell.src = wavURL(tone==='alarm'?1.5:2, 22050, waves[tone]);
-  if(playing) bell.play().catch(()=>{});
+const {tone, volume} = state.settings, g = volume/100, TAU = Math.PI2;
+const ding = (t,f) => t<0 ? 0 : Math.exp(-3.2t) * (Math.sin(TAUft) + .5Math.sin(TAUf2.76t)Math.exp(-3t) + .25Math.sin(TAUf5.4t)Math.exp(-6t)) * .55;
+const waves = {
+bell: t => (ding(t,880) + ding(t-.45,880))g,
+chime: t => (ding(t,659) + ding(t-.35,523))g.8,
+alarm: t => (t<1 && (t%.25)<.16) ? Math.sin(TAU1500t)g.9 : 0
+};
+const playing = !bell.paused;
+bell.src = wavURL(tone==='alarm'?1.5:2, 22050, waves[tone]);
+if(playing) bell.play().catch(()=>{});
 }
-buildBell();
-keep.src = wavURL(10, 8000, (t,i) => i%2 ? .0002 : -.0002);
-
 let previewUntil = 0, lastVib = 0, lastTitle = '';
-let nat = {live:false, upd:'', alarm:0, ring:false};
-function nativeSync(){
-  const B = window.AndroidBridge, a = state.active, live = !!a && !needStart();
-  if(!live){ if(nat.live){ B.stopAll(); nat = {live:false, upd:'', alarm:0, ring:false}; } return; }
-  nat.live = true;
-  const isRinging = ringing(), t = a.task, ph = a.phase;
-  let sub = '', end = 0, alarm = 0;
-  if(isRinging) sub = 'انتهى الوقت';
-  else if(ph==='running' || ph==='break' || ph==='doneBreak'){ end = a.endAt; alarm = a.endAt; sub = ph==='running' ? 'الوقت المتبقي للجلسة' : 'الوقت المتبقي للاستراحة'; }
-  else if(ph==='paused'){ sub = 'متوقف مؤقتاً'; const p = last(activeTask(),'p'); if(p) alarm = p.at + PAUSE_ALARM; }
-  else if(ph==='afterDone'){ sub = 'أنجزت المهمة'; if(!a.chosen && openTasks(a.day).length) alarm = a.doneAt + NEXT_ALARM; }
-  const upd = [t, sub, end].join('|');
-  if(upd !== nat.upd){ nat.upd = upd; B.updateNotice(t, sub, end); }
-  if(alarm !== nat.alarm){ nat.alarm = alarm; if(alarm) B.setAlarm(alarm, t); else B.clearAlarm(); }
-  if(isRinging !== nat.ring){ nat.ring = isRinging; if(isRinging) B.ring(t); else B.stopRing(); }
-}
 function syncSound(){
-  if(window.AndroidBridge && typeof AndroidBridge.ring === 'function'){ nativeSync(); return; }
-  const ring = ringing(), a = state.active, s = state.settings;
-  if(ring){
-    if(bell.paused) bell.play().catch(()=>{});
-    if(s.vibrate && navigator.vibrate && Date.now()-lastVib>2000 && (!navigator.userActivation || navigator.userActivation.hasBeenActive)){ lastVib = Date.now(); navigator.vibrate([600,300,600]); }
-  } else if(Date.now()>previewUntil && !bell.paused){ bell.pause(); bell.currentTime = 0; if(lastVib && navigator.vibrate){ navigator.vibrate(0); lastVib = 0; } }
-
-  const timing = a && !needStart() && ['running','paused','break','doneBreak'].includes(a.phase);
-  if(s.notif && timing && !ring){ if(keep.paused) keep.play().catch(()=>{}); }
-  else if(!keep.paused) keep.pause();
-
-  if('mediaSession' in navigator && window.MediaMetadata){
-    const title = s.notif && (timing || ring) ? `${a.task} · ${activeClock()}` : '';
-    if(title!==lastTitle){
-      lastTitle = title;
-      navigator.mediaSession.metadata = title ? new MediaMetadata({title, artist: ring ? 'انتهى الوقت' : a.phase==='paused' ? 'متوقف مؤقتاً' : a.phase==='running' ? 'الوقت المتبقي للجلسة' : 'الوقت المتبقي للاستراحة'}) : null;
-    }
-  }
+const ring = ringing(), a = state.active, s = state.settings;
+if(ring){
+if(bell.paused) bell.play().catch(()=>{});
+if(s.vibrate && navigator.vibrate && Date.now()-lastVib>2000 && (!navigator.userActivation || navigator.userActivation.hasBeenActive)){ lastVib = Date.now(); navigator.vibrate([600,300,600]); }
+} else if(Date.now()>previewUntil && !bell.paused){ bell.pause(); bell.currentTime = 0; if(lastVib && navigator.vibrate){ navigator.vibrate(0); lastVib = 0; } }
+const timing = a && !needStart() && ['running','paused','break','doneBreak'].includes(a.phase);
+if(window.AndroidBridge){
+if(s.notif && !needStart()){
+if(timing){
+const sub = a.phase==='paused' ? 'متوقف مؤقتاً' : a.phase==='running' ? 'الوقت المتبقي للجلسة' : 'الوقت المتبقي للاستراحة';
+const target = a.phase==='paused' ? 0 : -a.endAt;
+if(lastTitle !== a.task+sub+target){
+lastTitle = a.task+sub+target;
+window.AndroidBridge.updateNotice(a.task, sub, target);
+}
+} else if(!ring && day()){
+const dStart = day().start;
+if(lastTitle !== 'day'+dStart){
+lastTitle = 'day'+dStart;
+window.AndroidBridge.updateNotice('مضى من يومك', 'العداد التصاعدي لليوم', dStart);
+}
+}
+} else if(!ring){
+lastTitle = '';
+window.AndroidBridge.stopAll();
+}
+}
 }
 bell.addEventListener('pause', () => { if(ringing()) setTimeout(() => { if(ringing()) bell.play().catch(()=>{}); }, 300); });
-if('mediaSession' in navigator) ['play','pause','stop'].forEach(k => { try{ navigator.mediaSession.setActionHandler(k, () => syncSound()); }catch(e){} });
-
-/* ---------- النبض ---------- */
 function tick(){
-  const a = state.active;
-  if(a){
-    let changed = false;
-    if(a.phase==='running' && Date.now()>=a.endAt){ closeOpen(a.endAt); a.phase = 'ended'; changed = true; if(modalKind==='pause' || modalKind==='change') closeModal(); }
-    else if((a.phase==='break' || a.phase==='doneBreak') && Date.now()>=a.endAt){ endBreak(a.endAt, false); changed = true; }
-    if(changed) save();
-  }
-  if(signature()!==lastSig) render(); else updateLive();
-  syncSound();
+const a = state.active;
+if(a){
+let changed = false;
+if(a.phase==='running' && Date.now()>=a.endAt
+){ closeOpen(a.endAt); a.phase = 'ended'; changed = true; if(modalKind==='pause' || modalKind==='change') closeModal(); }
+else if((a.phase==='break' || a.phase==='doneBreak') && Date.now()>=a.endAt){ endBreak(a.endAt, false); changed = true; }
+if(changed) save();
+}
+if(signature()!==lastSig) render(); else updateLive();
+syncSound();
 }
 setInterval(tick, 250);
-try{ new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),1000)']))).onmessage = tick; }catch(e){}
+try{ new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),1000)']))).onmessage = tick;}catch(e){}
 document.addEventListener('visibilitychange', tick);
-
+buildBell();
 if(state.active && !needStart() && (!AFTER.includes(state.active.phase) || ringing())){ ui.task = state.active.task; ui.page = 'task'; }
 render();
 tick();
 </script>
 </body>
 </html>
+
+
