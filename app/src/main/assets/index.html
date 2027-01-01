@@ -205,6 +205,8 @@ r.elapsed = elapsed;
 return r;
 }
 const daySecondary = key => BASE_SECONDARY.concat((state.days[key] && state.days[key].extraTasks) || []);
+const BASE_SECONDARY = ['الصلاة', 'الأكل'];
+const daySecondary = key => BASE_SECONDARY.concat((state.days[key] && state.days[key].extraTasks) || []);
 const dayTasks = key => TASKS[weekday(key)].concat(daySecondary(key));
 const openTasks = key => dayTasks(key).filter(n => !getTask(n,key).done);
 function needStart(){
