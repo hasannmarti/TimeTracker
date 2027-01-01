@@ -319,18 +319,37 @@ return <div class="start"> ${ui.startOpen ? '' : '<button class="btn primary big
 اختيار الساعة والدقيقة: ''} ${ui.pick ?${timeInputs()}تأكيد : ''} </div>;
 }
 function viewHome(){
-const d = day(), key = state.cur, primaryNames = TASKS[weekday(key)], secondaryNames = daySecondary(key), allNames = dayTasks(key), a = state.active;
-let total = 0, count = 0;
-const renderRow = n => {
-const task = getTask(n); let meta = '';
-if(task.done){ const t = taskTotals(task).all; total += t; count++; meta = ${CHECK(20)}<span>تم إنجاز المهمة<br>${short(t)}</span>; }
-else if(a && a.day===key && a.task===n) meta = <span class="ltr" data-live="badge"></span>;
-else if(task.ev.length) meta = <span>${short(taskTotals(task).all)}</span>;
-return <button class="task ${task.done?'done':''}" data-act="open" data-n="${esc(n)}"><span class="name">${esc(n)}</span>${ARROW}<span class="meta">${meta}</span></button>;
-};
-const primaryRows = primaryNames.map(renderRow).join('');
-const secondaryRows = secondaryNames.map(renderRow).join('');
-return  <h1>${DAYS[weekday(key)]}</h1> <div class="sub"><span class="ltr">${key.replace(/-/g,'/')}</span> · بدأ اليوم <span class="ltr">${timeOfDay(d.start).slice(0,-2)}</span> ${timeOfDay(d.start).slice(-1)}</div> <div class="card"> <div class="sub center">مضى من يومك</div> <div class="clock ltr" data-live="elapsed"></div> <div class="remain" data-live="remaining"></div> </div> <div class="stats"> <div class="stat"><span>وقت المهام (الجلسات)</span><b data-live="s"></b></div> <div class="stat"><span>الاستراحات</span><b data-live="b"></b></div> <div class="stat"><span>التوقفات المؤقتة</span><b data-live="p"></b></div> <div class="stat"><span>وقت غير مصنف</span><b data-live="free"></b></div> </div> <h2>المهام اليومية</h2>${primaryRows} <div class="sec-head"> <h2>مهام ثانوية</h2> <button class="add-btn" data-act="addSec" aria-label="إضافة مهمة ثانوية">+</button> </div> ${secondaryRows} <div class="card center"><div class="sub">المهام المنجزة: ${count} من ${allNames.length}</div> <b>مجموع وقتها مع الاستراحات: ${short(total)}</b></div>;
+  const d = day(), key = state.cur, primaryNames = TASKS[weekday(key)], secondaryNames = daySecondary(key), allNames = dayTasks(key), a = state.active;
+  let total = 0, count = 0;
+  const renderRow = n => {
+    const task = getTask(n); let meta = '';
+    if(task.done){ const t = taskTotals(task).all; total += t; count++; meta = `${CHECK(20)}<span>تم إنجاز المهمة<br>${short(t)}</span>`; }
+    else if(a && a.day===key && a.task===n) meta = `<span class="ltr" data-live="badge"></span>`;
+    else if(task.ev.length) meta = `<span>${short(taskTotals(task).all)}</span>`;
+    return `<button class="task ${task.done?'done':''}" data-act="open" data-n="${esc(n)}"><span class="name">${esc(n)}</span>${ARROW}<span class="meta">${meta}</span></button>`;
+  };
+  return `
+    <h1>${DAYS[weekday(key)]}</h1>
+    <div class="sub"><span class="ltr">${key.replace(/-/g,'/')}</span> · بدأ اليوم <span class="ltr">${timeOfDay(d.start).slice(0,-2)}</span> ${timeOfDay(d.start).slice(-1)}</div>
+    <div class="card">
+      <div class="sub center">مضى من يومك</div>
+      <div class="clock ltr" data-live="elapsed"></div>
+      <div class="remain" data-live="remaining"></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><span>وقت المهام (الجلسات)</span><b data-live="s"></b></div>
+      <div class="stat"><span>الاستراحات</span><b data-live="b"></b></div>
+      <div class="stat"><span>التوقفات المؤقتة</span><b data-live="p"></b></div>
+      <div class="stat"><span>وقت غير مصنف</span><b data-live="free"></b></div>
+    </div>
+    <h2>المهام اليومية</h2>${primaryNames.map(renderRow).join('')}
+    <div style="display:flex;align-items:center;justify-content:space-between;margin:22px 4px 10px">
+      <h2 style="margin:0">مهام ثانوية</h2>
+      <button data-act="addSec" style="width:36px;height:36px;border-radius:10px;background:var(--accent);color:var(--on);font-size:1.4rem;font-weight:700;display:flex;align-items:center;justify-content:center">+</button>
+    </div>
+    ${secondaryNames.map(renderRow).join('')}
+    <div class="card center"><div class="sub">المهام المنجزة: ${count} من ${allNames.length}</div>
+      <b>مجموع وقتها مع الاستراحات: ${short(total)}</b></div>`;
 }
 function pauseEntry(p, name, i){
 return <div class="entry"><span>- تم إيقاف العداد مؤقتاً لمدة ${phrase(pauseMs(p))} للسبب ${esc(p.reason)}.</span> <button class="edit" data-act="edit" data-n="${esc(name)}" data-i="${i}">تعديل</button></div>;
@@ -551,7 +570,20 @@ openModal('paste','استعادة من نص', 'ستُستبدل البيانات
 () => { if(!importText($('#bt').value)){ $('#perr').textContent = 'النص ليس نسخة صالحة.'; return false; } }, {valid: () => $('#bt').value.trim().length>0});
 return false;
 },
-editDay(){
+addSec(){
+    openModal('addSec', 'إضافة مهمة ثانوية',
+      '<label for="sn">اسم المهمة</label><input class="field" id="sn" maxlength="60" placeholder="اكتب اسم المهمة..." autocomplete="off">',
+      () => {
+        const name = $('#sn').value.trim();
+        if(!name || dayTasks(state.cur).includes(name)) return false;
+        const d = day();
+        if(!d.extraTasks) d.extraTasks = [];
+        d.extraTasks.push(name);
+      },
+      {valid: () => $('#sn').value.trim().length > 0});
+    return false;
+  },
+  editDay(){
 openModal('day','تغيير وقت بدء اليوم', timeInputs(), () => { const ts = readTime(); if(ts===null) return false; day().start = ts; });
 return false;
 }
