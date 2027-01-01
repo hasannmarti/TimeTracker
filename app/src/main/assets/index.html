@@ -592,7 +592,7 @@ document.addEventListener('click', e => {
 const el = e.target.closest('[data-act]');
 if(el && !el.disabled){
 const name = el.dataset.act, r = ACTS[name](el);
-if(r!==false && !['pause','change','leave','edit','addSec'].includes(name)){ save(); render(); }
+  if(r!==false && !['pause','change','leave','edit','addSec'].includes(name)){ save(); render(); }
 }
 syncSound();
 });
